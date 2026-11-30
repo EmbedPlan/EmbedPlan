@@ -71,6 +71,15 @@ or run [`examples/your_own_data.py`](examples/your_own_data.py) on a laptop CPU 
 On unseen problems expect lower accuracy than on seen ones: that is the paper's main finding, and
 `evaluate` prints the chance level of the same pools so every number can be read against it.
 
+### Use embeddings you already computed
+
+Run [the precomputed embeddings example](examples/precomputed_embeddings.py)
+with `python examples/precomputed_embeddings.py`. The encoder looks up each
+state or action string in a table and returns the vectors in input order.
+Keep the table for all strings you plan to score and use the same lookup
+when calling `EmbedPlan.load(path, encoder=lookup)`. The model checkpoint
+does not store the lookup table.
+
 ## Results at a glance
 
 We evaluate on **9 classical planning domains** from ACPBench (states rendered as natural

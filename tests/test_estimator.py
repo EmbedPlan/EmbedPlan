@@ -119,6 +119,22 @@ def test_save_and_load_roundtrip(model, interp, tmp_path):
     assert loaded.evaluate(X_te, y_te) == model.evaluate(X_te, y_te)
 
 
+def test_lookup_encoder_roundtrip(data, interp, tmp_path):
+    texts = sorted({text for pair in data.X for text in pair} | set(data.y))
+    table = dict(zip(texts, HashingEncoder(n_features=256)(texts)))
+
+    def lookup(batch):
+        return np.stack([table[text] for text in batch])
+
+    X_tr, X_te, y_tr, _, _, _ = interp
+    model = EmbedPlan(encoder=lookup, **dict(SMALL, max_epochs=2)).fit(X_tr, y_tr)
+    path = tmp_path / "lookup-model.pt"
+    model.save(path)
+
+    restored = EmbedPlan.load(path, encoder=lookup)
+    assert restored.predict(X_te[:10]) == model.predict(X_te[:10])
+
+
 def test_named_encoder_roundtrip_needs_no_encoder(interp, tmp_path):
     X_tr, X_te, y_tr, _, _, _ = interp
     m = EmbedPlan(encoder="hashing", **dict(SMALL, max_epochs=2)).fit(X_tr, y_tr)
